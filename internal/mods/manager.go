@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -45,6 +46,8 @@ type Entry struct {
 	Mode           string   `json:"mode,omitempty"`
 	State          string   `json:"state,omitempty"`
 	Notes          string   `json:"notes,omitempty"`
+	Hidden         bool     `json:"hidden,omitempty"`
+	Keywords       []string `json:"keywords,omitempty"`
 	DownloadURL    string   `json:"download_url,omitempty"`
 	SHA256         string   `json:"sha256,omitempty"`
 	BaselineSHA256 string   `json:"-"`
@@ -62,6 +65,7 @@ type trackedFile struct {
 }
 
 type installedMod struct {
+	Name          string        `json:"name,omitempty"`
 	Version       string        `json:"version"`
 	PackageDigest string        `json:"package_sha256,omitempty"`
 	Files         []trackedFile `json:"files"`
@@ -137,6 +141,39 @@ func (m Manager) Status(e Entry) (string, error) {
 		return StatusUnavailable, nil
 	}
 	return StatusAvailable, nil
+}
+
+// Unlisted finds plug-ins that MAXsys manages in the profile but were removed
+// from the catalogue. Their receipts still allow the user to remove them.
+func (m Manager) Unlisted(entries []Entry) ([]Entry, error) {
+	current, err := m.readState()
+	if err != nil {
+		return nil, err
+	}
+	listed := make(map[string]bool, len(entries))
+	for _, entry := range entries {
+		listed[entry.ID] = true
+	}
+	var unlisted []Entry
+	for id, receipt := range current {
+		if listed[id] {
+			continue
+		}
+		name := strings.TrimSpace(receipt.Name)
+		if name == "" || strings.ContainsRune(name, '\x00') {
+			name = id
+		}
+		files := make([]string, len(receipt.Files))
+		for i, file := range receipt.Files {
+			files[i] = file.Path
+		}
+		unlisted = append(unlisted, Entry{
+			ID: id, Name: name, Version: receipt.Version, Files: files,
+			State: "retired", Hidden: true, Notes: "This plug-in was removed from the catalogue.",
+		})
+	}
+	sort.Slice(unlisted, func(i, j int) bool { return unlisted[i].ID < unlisted[j].ID })
+	return unlisted, nil
 }
 
 func (m Manager) Install(e Entry) error {
@@ -285,7 +322,7 @@ func (m Manager) install(e Entry, content map[string][]byte, version string) err
 		if err != nil {
 			return nil, err
 		}
-		current[e.ID] = installedMod{Version: version, PackageDigest: e.SHA256, Files: files}
+		current[e.ID] = installedMod{Name: e.Name, Version: version, PackageDigest: e.SHA256, Files: files}
 		return changes, nil
 	})
 }
@@ -473,7 +510,7 @@ func checkEntry(e Entry) error {
 func ValidateEntry(e Entry) error { return checkEntry(e) }
 
 // Installable reports whether the publisher currently offers this plug-in.
-func (e Entry) Installable() bool { return e.State == "" || e.State == "available" }
+func (e Entry) Installable() bool { return !e.Hidden && (e.State == "" || e.State == "available") }
 
 func packageFiles(e Entry, members []*zip.File, importing bool) (map[string][]byte, error) {
 	candidates := make(map[string]*zip.File)

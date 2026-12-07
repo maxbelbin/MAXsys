@@ -185,6 +185,9 @@ func (w *window) paint() {
 	w.frame(dc, g.details, white, border)
 	w.paintDetails(dc)
 	footer := w.feedback
+	if footer == "" && w.receiptError != nil {
+		footer = "Could not read installed mods for this profile."
+	}
 	if footer == "" {
 		footer = "Close vatSys before changing mods."
 	}
@@ -197,11 +200,14 @@ func (w *window) paintDetails(dc uintptr) {
 	top, bottom := g.panelTop, g.panelBottom
 	row, found := w.current()
 	if !found {
-		drawLabel(dc, w.graphics.detail, ink, w.rc(left, top+17, right, top+53), "No matching mods", dtSingleLine|dtVCenter)
+		title := "No matching mods"
 		hint := "Try another search or status."
-		if w.root == "" && (w.statusFilter == filterInstalled || w.statusFilter == filterUpdates) {
+		if w.statusFilter == filterInProgress && strings.TrimSpace(w.searchText) == "" {
+			title, hint = "No mods in progress", ""
+		} else if w.root == "" && (w.statusFilter == filterInstalled || w.statusFilter == filterUpdates) {
 			hint = "Choose a vatSys profile to see its mods."
 		}
+		drawLabel(dc, w.graphics.detail, ink, w.rc(left, top+17, right, top+53), title, dtSingleLine|dtVCenter)
 		drawLabel(dc, w.graphics.normal, muted, w.rc(left, top+64, right, top+90),
 			hint, dtSingleLine|dtEndEllipsis)
 		return

@@ -86,7 +86,7 @@ func TestRefreshPreservesCachedAndOmittedEntries(t *testing.T) {
 		t.Fatalf("malformed response replaced latest entries: %+v", got)
 	}
 	entries, err := client.Refresh(context.Background())
-	if err != nil || len(entries) != 3 || entries[2].ID != added.ID || entries[2].State != "retired" || entries[2].Package != "" {
+	if err != nil || len(entries) != 3 || entries[2].ID != added.ID || entries[2].State != "retired" || !entries[2].Hidden || entries[2].Package != "" {
 		t.Fatalf("omitted ID handling = %+v, %v", entries, err)
 	}
 
@@ -96,7 +96,7 @@ func TestRefreshPreservesCachedAndOmittedEntries(t *testing.T) {
 	if _, err := offline.Refresh(context.Background()); err == nil {
 		t.Fatal("offline refresh succeeded")
 	}
-	if got := offline.Initial(); len(got) != 3 || got[0].BaselineSHA256 != original.SHA256 || got[2].State != "retired" {
+	if got := offline.Initial(); len(got) != 3 || got[0].BaselineSHA256 != original.SHA256 || got[2].State != "retired" || !got[2].Hidden {
 		t.Fatalf("offline catalogue = %+v", got)
 	}
 }
@@ -107,6 +107,8 @@ func TestCatalogueRejectsInvalidEntries(t *testing.T) {
 		edit func(*mods.Entry)
 	}{
 		{"unknown status", func(e *mods.Entry) { e.State = "unknown" }},
+		{"hidden installable mod", func(e *mods.Entry) { e.Hidden = true }},
+		{"multiline keyword", func(e *mods.Entry) { e.Keywords = []string{"\nnew line"} }},
 		{"unsafe ID", func(e *mods.Entry) { e.ID = "a/../../b" }},
 		{"outside profile Plugins", func(e *mods.Entry) { e.Files = []string{"Profile.xml"} }},
 		{"traversal", func(e *mods.Entry) { e.Files = []string{"Plugins/../../Profile.xml"} }},
@@ -132,6 +134,43 @@ func TestCatalogueRejectsInvalidEntries(t *testing.T) {
 				t.Fatalf("accepted invalid catalogue entry: %+v", entry)
 			}
 		})
+	}
+}
+
+func TestCatalogueLifecycleAndRemoteListingEdits(t *testing.T) {
+	draft := mods.Entry{ID: "example", Name: "Example draft", State: "in-progress"}
+	released := exampleEntry(draft.ID, "1.0.0", "release archive")
+	released.Name = "Example add-on"
+	released.Category = "Radar"
+	released.Description = "Edited from GitHub"
+	released.Notes = "Published the first release"
+	released.Keywords = []string{"airspace display"}
+	hidden := released
+	hidden.State, hidden.Hidden = "retired", true
+
+	stages := []mods.Entry{draft, released, hidden, released}
+	var step int
+	client := newClient(nil, nil, t.TempDir(), responseFunc(func(_ *http.Request) (*http.Response, error) {
+		defer func() { step++ }()
+		return catalogueReply(t, stages[step]), nil
+	}))
+	for _, expected := range stages {
+		entries, err := client.Refresh(context.Background())
+		if err != nil || len(entries) != 1 {
+			t.Fatalf("remote catalogue = %+v, %v", entries, err)
+		}
+		actual := entries[0]
+		if actual.State != expected.State || actual.Hidden != expected.Hidden || actual.Name != expected.Name ||
+			actual.Category != expected.Category || actual.Description != expected.Description || actual.Notes != expected.Notes ||
+			strings.Join(actual.Keywords, ",") != strings.Join(expected.Keywords, ",") {
+			t.Fatalf("remote catalogue entry = %+v, want %+v", actual, expected)
+		}
+		if len(actual.Keywords) != 0 {
+			actual.Keywords[0] = "mutated by UI"
+			if client.Initial()[0].Keywords[0] != expected.Keywords[0] {
+				t.Fatal("search keywords mutated the cached catalogue")
+			}
+		}
 	}
 }
 

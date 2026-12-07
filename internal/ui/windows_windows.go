@@ -24,6 +24,7 @@ const (
 	wmGetMinMaxInfo   = 0x0024
 	wmDrawItem        = 0x002b
 	wmCommand         = 0x0111
+	wmTimer           = 0x0113
 	wmColorStatic     = 0x0138
 	wmDPIChanged      = 0x02e0
 
@@ -272,6 +273,7 @@ func Run(entries []mods.Entry, packages fs.FS) error {
 		return fmt.Errorf("open MAXsys window: %w", err)
 	}
 	w.startCatalogueRefresh()
+	w.startCataloguePolling()
 	w.startLauncherUpdate()
 	displayWindow.Call(hwnd, 5) // SW_SHOW
 	updateWindow.Call(hwnd)
@@ -337,6 +339,11 @@ func windowProc(hwnd, code, wParam, lParam uintptr) uintptr {
 	case wmCatalogueComplete:
 		w.catalogueComplete(wParam)
 		return 0
+	case wmTimer:
+		if wParam == cataloguePollTimer {
+			w.pollCatalogue()
+			return 0
+		}
 	case wmActionComplete:
 		w.actionComplete()
 		return 0
@@ -347,6 +354,7 @@ func windowProc(hwnd, code, wParam, lParam uintptr) uintptr {
 		}
 		return 0
 	case wmDestroy:
+		killCatalogueTimer.Call(hwnd, cataloguePollTimer)
 		postQuitMessage.Call(0)
 		return 0
 	case wmSize:

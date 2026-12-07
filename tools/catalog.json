@@ -70,6 +70,8 @@
     "category": "Training",
     "version": "0.7.0",
     "mode": "sweatbox",
+    "state": "retired",
+    "notes": "AO Sweatbox is temporarily withdrawn from MAXsys. You can remove an existing installation here.",
     "description": "Adds the Air Oceanic Sweatbox connection to vatSys. Its installer lets you choose profiles and installs the local connector.",
     "hint": "Removal opens the AO uninstaller, which removes AO Sweatbox from every profile it manages for this Windows account.",
     "source": "AO-Sweatbox-v0.7.0.zip",

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"testing/fstest"
 )
@@ -105,6 +106,60 @@ func TestInstallUpdateRepairAndRestore(t *testing.T) {
 	bytesAre(t, m, sample, "manual-original")
 	bytesAre(t, m, other, "other mod")
 	statusIs(t, m, e, StatusExisting)
+}
+
+func TestUnlistedEntriesRemainRemovable(t *testing.T) {
+	m := testManager(t)
+	listed := Entry{ID: "listed", Name: "Listed", Version: "1.0.0", Package: "listed.zip", Files: []string{"Plugins/Listed.dll"}}
+	removed := Entry{ID: "tracks", Name: "Smooth Tracks", Version: "2.0.0", Package: "tracks.zip", Files: []string{sample}}
+	legacy := Entry{ID: "older", Version: "1.0.0", Package: "older.zip", Files: []string{"Plugins/Older.dll"}}
+	if err := m.writeRegular(sample, []byte("previous user file")); err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []Entry{listed, removed, legacy} {
+		addPackage(t, m, entry, map[string]string{entry.Files[0]: "managed version"})
+		if err := m.Install(entry); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fresh := Manager{Root: m.Root}
+	latest := []Entry{listed}
+	rows, err := fresh.Unlisted(latest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[0].ID != legacy.ID || rows[0].Name != legacy.ID || rows[1].ID != removed.ID || rows[1].Name != removed.Name {
+		t.Fatalf("unexpected unlisted entries: %+v", rows)
+	}
+	for _, row := range rows {
+		if !row.Hidden || row.State != "retired" || row.Installable() || row.Package != "" {
+			t.Fatalf("unexpected unlisted lifecycle: %+v", row)
+		}
+		statusIs(t, fresh, row, StatusInstalled)
+	}
+	row := rows[1]
+	if row.Version != removed.Version || !slices.Equal(row.Files, removed.Files) {
+		t.Fatalf("unlisted receipt metadata changed: %+v", row)
+	}
+	if err := fresh.Remove(row); err != nil {
+		t.Fatal(err)
+	}
+	bytesAre(t, fresh, sample, "previous user file")
+	remaining, err := fresh.Unlisted(latest)
+	if err != nil || len(remaining) != 1 || remaining[0].ID != legacy.ID {
+		t.Fatalf("unlisted after removal = %+v, %v", remaining, err)
+	}
+}
+
+func TestHiddenEntryCannotBeInstalled(t *testing.T) {
+	m := testManager(t)
+	e := Entry{ID: "tracks", Version: "1.0.0", Package: "tracks.zip", Files: []string{sample}, State: "available"}
+	addPackage(t, m, e, map[string]string{sample: "plugin"})
+	e.Hidden = true
+	if err := m.Install(e); err == nil {
+		t.Fatal("installed a hidden entry")
+	}
+	bytesAre(t, m, sample, "")
 }
 
 func TestAdoptIdenticalAndProtectEditedFiles(t *testing.T) {

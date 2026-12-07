@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
-	"unicode"
 
 	"maxsys/internal/external"
 	"maxsys/internal/feed"
@@ -70,6 +70,7 @@ type window struct {
 	searchText      string
 	statusFilter    catalogueFilter
 	feedback        string
+	receiptError    error
 	action          *modOperation
 	detailsText     string
 
@@ -132,8 +133,17 @@ func (w *window) manager() mods.Manager {
 func (w *window) refresh() {
 	selection, _ := w.current()
 	manager := w.manager()
-	w.rows = make([]catalogueRow, 0, len(w.entries))
-	for _, entry := range w.entries {
+	entries := w.entries
+	w.receiptError = nil
+	if w.root != "" {
+		unlisted, err := manager.Unlisted(entries)
+		w.receiptError = err
+		if len(unlisted) > 0 {
+			entries = slices.Concat(entries, unlisted)
+		}
+	}
+	w.rows = make([]catalogueRow, 0, len(entries))
+	for _, entry := range entries {
 		row := catalogueRow{entry: entry}
 		switch {
 		case entry.Mode != "":
@@ -167,37 +177,21 @@ func (w *window) current() (catalogueRow, bool) {
 }
 
 func (w *window) updateCatalogue(selectedID string) {
-	filter := strings.Fields(strings.ToLower(w.searchText))
-	compactFilter := make([]string, len(filter))
-	for i, term := range filter {
-		compactFilter[i] = compactSearchTerm(term)
-	}
+	terms := catalogueSearchTerms(w.searchText)
 	w.filtered = w.filtered[:0]
 	sendMessage.Call(w.catalogue, 0x000b, 0, 0) // WM_SETREDRAW
 	sendMessage.Call(w.catalogue, lbResetContent, 0, 0)
 	selectedIndex := 0
 	for index, row := range w.rows {
-		if !row.matchesFilter(w.statusFilter) {
+		if !row.matchesFilter(w.statusFilter) || !row.matchesSearch(terms) {
 			continue
 		}
-		status := row.displayStatus()
-		text := strings.ToLower(strings.Join([]string{row.entry.Name, row.entry.ID, row.entry.Category, row.entry.Description, status}, " "))
-		compact := compactSearchTerm(text)
-		matches := true
-		for i, term := range filter {
-			if !strings.Contains(text, term) && (compactFilter[i] == "" || !strings.Contains(compact, compactFilter[i])) {
-				matches = false
-				break
-			}
+		if row.entry.ID == selectedID {
+			selectedIndex = len(w.filtered)
 		}
-		if matches {
-			if row.entry.ID == selectedID {
-				selectedIndex = len(w.filtered)
-			}
-			w.filtered = append(w.filtered, index)
-			name := row.entry.Name + ", " + row.entry.Category + ", " + status
-			sendMessage.Call(w.catalogue, lbAddString, 0, uintptr(ptr(utf16(name))))
-		}
+		w.filtered = append(w.filtered, index)
+		name := row.entry.Name + ", " + row.entry.Category + ", " + row.displayStatus()
+		sendMessage.Call(w.catalogue, lbAddString, 0, uintptr(ptr(utf16(name))))
 	}
 	if len(w.filtered) > 0 {
 		sendMessage.Call(w.catalogue, lbSetCurSel, uintptr(selectedIndex), 0)
@@ -205,15 +199,6 @@ func (w *window) updateCatalogue(selectedID string) {
 	sendMessage.Call(w.catalogue, 0x000b, 1, 0)
 	invalidateRect.Call(w.catalogue, 0, 1)
 	w.updateActions()
-}
-
-func compactSearchTerm(text string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			return r
-		}
-		return -1
-	}, text)
 }
 
 func (w *window) updateActions() {

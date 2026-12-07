@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_FIELDS = ("id", "name", "category", "description", "version", "hint", "mode")
+MANIFEST_FIELDS = ("id", "name", "category", "description", "version", "hint", "mode", "state", "notes", "keywords", "hidden")
 
 
 def package_files(spec, source):

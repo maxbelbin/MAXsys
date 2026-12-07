@@ -168,6 +168,7 @@ func cloneEntries(entries []mods.Entry) []mods.Entry {
 	result := slices.Clone(entries)
 	for i := range result {
 		result[i].Files = slices.Clone(result[i].Files)
+		result[i].Keywords = slices.Clone(result[i].Keywords)
 	}
 	return result
 }
@@ -196,9 +197,11 @@ func (c *Client) withKnownEntries(remote, previous []mods.Entry) []mods.Entry {
 			}
 			present[entry.ID] = true
 			entry.State = "retired"
+			entry.Hidden = true
 			entry.Package, entry.DownloadURL, entry.SHA256 = "", "", ""
 			entry.Notes = "This plug-in has been removed from the online catalogue."
 			entry.Files = slices.Clone(entry.Files)
+			entry.Keywords = slices.Clone(entry.Keywords)
 			entries = append(entries, entry)
 		}
 	}
@@ -244,6 +247,17 @@ func validateEntry(entry mods.Entry) error {
 	case "available", "in-progress", "retired":
 	default:
 		return errors.New("unknown catalogue status")
+	}
+	if entry.Hidden && entry.State != "retired" {
+		return errors.New("only retired plug-ins can be hidden")
+	}
+	if len(entry.Keywords) > 24 {
+		return errors.New("too many search keywords")
+	}
+	for _, keyword := range entry.Keywords {
+		if strings.TrimSpace(keyword) == "" || len(keyword) > 100 || strings.ContainsAny(keyword, "\x00\r\n") {
+			return errors.New("invalid search keyword")
+		}
 	}
 	if err := validateLayout(entry); err != nil {
 		return err

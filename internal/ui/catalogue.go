@@ -3,6 +3,7 @@ package ui
 import (
 	"path"
 	"strings"
+	"unicode"
 
 	"maxsys/internal/mods"
 )
@@ -42,6 +43,9 @@ var catalogueFilters = [...]string{
 }
 
 func (row catalogueRow) matchesFilter(filter catalogueFilter) bool {
+	if row.entry.Hidden && !row.canRemove() {
+		return false
+	}
 	switch filter {
 	case filterInstalled:
 		return row.canRemove()
@@ -58,6 +62,43 @@ func (row catalogueRow) matchesFilter(filter catalogueFilter) bool {
 	default:
 		return true
 	}
+}
+
+type catalogueSearchTerm struct {
+	text, compact string
+}
+
+func catalogueSearchTerms(query string) []catalogueSearchTerm {
+	words := strings.Fields(strings.ToLower(query))
+	terms := make([]catalogueSearchTerm, 0, len(words))
+	for _, word := range words {
+		terms = append(terms, catalogueSearchTerm{text: word, compact: compactSearchTerm(word)})
+	}
+	return terms
+}
+
+func (row catalogueRow) matchesSearch(terms []catalogueSearchTerm) bool {
+	if len(terms) == 0 {
+		return true
+	}
+	fields := []string{row.entry.Name, row.entry.ID, row.entry.Category, row.entry.Description, row.displayStatus()}
+	text := strings.ToLower(strings.Join(append(fields, row.entry.Keywords...), " "))
+	compact := compactSearchTerm(text)
+	for _, term := range terms {
+		if !strings.Contains(text, term.text) && (term.compact == "" || !strings.Contains(compact, term.compact)) {
+			return false
+		}
+	}
+	return true
+}
+
+func compactSearchTerm(text string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return r
+		}
+		return -1
+	}, text)
 }
 
 func (row catalogueRow) displayStatus() string {

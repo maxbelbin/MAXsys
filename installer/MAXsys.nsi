@@ -11,7 +11,7 @@ RequestExecutionLevel user
   !define INPUT_DIR "..\dist"
 !endif
 !ifndef VERSION
-  !define VERSION "1.2.0"
+  !define VERSION "1.3.0"
 !endif
 !ifndef OUTPUT_EXE
   !define OUTPUT_EXE "..\dist\MAXsys-Setup-v${VERSION}.exe"

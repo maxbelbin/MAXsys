@@ -4,11 +4,31 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"maxsys/internal/mods"
 )
 
-const wmCatalogueComplete = 0x8002
+const (
+	wmCatalogueComplete   = 0x8002
+	cataloguePollTimer    = 1
+	cataloguePollInterval = 5 * time.Minute
+)
+
+var (
+	setCatalogueTimer  = user32.NewProc("SetTimer")
+	killCatalogueTimer = user32.NewProc("KillTimer")
+)
+
+func (w *window) startCataloguePolling() {
+	setCatalogueTimer.Call(w.hwnd, cataloguePollTimer, uintptr(cataloguePollInterval/time.Millisecond), 0)
+}
+
+func (w *window) pollCatalogue() {
+	if w.profileActionsEnabled() && w.stopRefresh == nil {
+		w.startCatalogueRefresh()
+	}
+}
 
 type catalogueResult struct {
 	entries []mods.Entry

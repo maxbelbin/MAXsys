@@ -43,6 +43,7 @@ func TestCatalogueStatusFilters(t *testing.T) {
 	cases := []struct {
 		name, state, status string
 		err                 error
+		hidden              bool
 		filters             []catalogueFilter
 	}{
 		{name: "fresh install", status: mods.StatusAvailable, filters: []catalogueFilter{filterAvailable}},
@@ -51,6 +52,10 @@ func TestCatalogueStatusFilters(t *testing.T) {
 		{name: "update", status: mods.StatusUpdate, filters: []catalogueFilter{filterInstalled, filterUpdates}},
 		{name: "retired installed", state: "retired", status: mods.StatusInstalled, filters: []catalogueFilter{filterInstalled, filterRetired}},
 		{name: "retired stale update", state: "retired", status: mods.StatusUpdate, filters: []catalogueFilter{filterInstalled, filterRetired}},
+		{name: "hidden installed", state: "retired", status: mods.StatusInstalled, hidden: true, filters: []catalogueFilter{filterInstalled, filterRetired}},
+		{name: "hidden needs repair", state: "retired", status: mods.StatusRepair, hidden: true, filters: []catalogueFilter{filterInstalled, filterRetired, filterNeedsAttention}},
+		{name: "hidden absent", state: "retired", status: mods.StatusUnavailable, hidden: true},
+		{name: "hidden unmanaged files", state: "retired", status: mods.StatusExisting, hidden: true},
 		{name: "work in progress", state: "in-progress", status: mods.StatusAvailable, filters: []catalogueFilter{filterInProgress}},
 		{name: "installed elsewhere", status: statusOtherProfile, filters: []catalogueFilter{filterInstalled}},
 		{name: "repair", status: mods.StatusRepair, filters: []catalogueFilter{filterInstalled, filterNeedsAttention}},
@@ -59,8 +64,8 @@ func TestCatalogueStatusFilters(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			row := catalogueRow{entry: mods.Entry{State: tc.state, Package: "packages/demo.zip"}, status: tc.status, err: tc.err}
-			want := map[catalogueFilter]bool{filterAll: true}
+			row := catalogueRow{entry: mods.Entry{State: tc.state, Hidden: tc.hidden, Package: "packages/demo.zip"}, status: tc.status, err: tc.err}
+			want := map[catalogueFilter]bool{filterAll: !tc.hidden || len(tc.filters) > 0}
 			for _, filter := range tc.filters {
 				want[filter] = true
 			}
@@ -71,5 +76,22 @@ func TestCatalogueStatusFilters(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCatalogueSearchUsesRemoteKeywordsAndDetails(t *testing.T) {
+	row := catalogueRow{entry: mods.Entry{
+		ID: "hold-timers", Name: "Hold Timers", Category: "Tower", State: "in-progress",
+		Description: "A countdown for runway holds.", Keywords: []string{"departure sequence", "Timer-Tower"},
+	}}
+	for _, query := range []string{"", "departure runway", "TIMER-tower", "timerTower", "holdtimers", "in progress"} {
+		if !row.matchesSearch(catalogueSearchTerms(query)) {
+			t.Errorf("query %q did not match", query)
+		}
+	}
+	for _, query := range []string{"arrival runway", "timer-tower weather"} {
+		if row.matchesSearch(catalogueSearchTerms(query)) {
+			t.Errorf("query %q matched with a missing term", query)
+		}
 	}
 }

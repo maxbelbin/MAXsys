@@ -12,21 +12,39 @@ MAXsys is a Windows x64 installer and manager for Max's vatSys plug-ins. It chec
 
 From version 1.2.0, an installed copy of MAXsys checks for a launcher update on startup. It verifies a newer installer, installs it for the current Windows user and reopens MAXsys. The app remains available when the update server cannot be reached.
 
-Use the status dropdown to show **All**, **Installed**, **Available**, **Updates**, **In progress**, **Retired** or **Needs attention**. Search works within the selected view. The launcher checks the plug-in catalogue on startup and with **Refresh**. It marks updates when a newer version is published. For profile plug-ins, it also detects an updated ZIP published at the same version. Installed versions, profile backups and removal are handled on the PC. **Manage install** adopts a matching existing plug-in. MAXsys saves differing files and restores them on managed removal.
+Use the status dropdown to show **All**, **Installed**, **Available**, **Updates**, **In progress**, **Retired** or **Needs attention**. Search works within the selected view. MAXsys checks the plug-in catalogue on startup, every five minutes while idle, and when you click **Refresh**. It marks updates when a newer version is published. For profile plug-ins, it also detects an updated ZIP published at the same version. Installed versions, profile backups and removal are handled on the PC. **Manage install** adopts a matching existing plug-in. MAXsys saves differing files and restores them on managed removal.
 
 AO Sweatbox and Aura Intro open their own installers for Windows settings and the connector. Removing AO Sweatbox opens its uninstaller for all AO profiles on this account. In Aura Setup, choose **Restore previous setup**. If you previously copied Smooth Tracks into vatSys's global `bin\Plugins` folder, remove that copy before installing it into a profile.
 
 ## Maintain the catalogue
 
-Edit [`catalog.json`](catalog.json) in GitHub. Keep each plug-in's `id` stable and use these states.
+Open [`catalog.json`](catalog.json) in GitHub, click the pencil to edit it, then commit the change to `main`. The launcher reads the catalogue on its next check. Keep each plug-in's `id` stable, even if you rename it. The order of the `plugins` array controls the order in MAXsys.
 
-| State | Effect |
+| State | What people see |
 | --- | --- |
-| `available` | Shows an installable release. Use `version`, `download_url`, `sha256` and the exact ZIP `files` list. |
-| `in-progress` | Shows progress in `notes`. |
-| `retired` | Shows the reason in `notes` and keeps removal available for users who already installed the plug-in. |
+| `available` | Shows a release for installation. Use `version`, `package`, `download_url`, `sha256` and the exact ZIP `files` list. |
+| `in-progress` | Appears under **In progress**. Use `notes` to share a development update. |
+| `retired` | Appears under **Retired**. Use `notes` to explain why. Users can still remove an installed copy. |
 
-For a new plug-in release, upload a ZIP to a new GitHub Release tag, then edit that entry in `catalog.json`. Place profile files at their intended paths under `Plugins/` in the ZIP and update `files` if the contents change. Existing delegated installers (AO Sweatbox and Aura Intro) use the file lists shown in their catalogue entries. Set `download_url` to the tagged release asset, and paste its SHA-256 into `sha256`. In PowerShell, run `Get-FileHash -Algorithm SHA256 .\my-plugin.zip`. The app verifies the checksum before installing.
+For a planned plug-in, add an entry like this to `plugins` with your own ID and name. You can fill in the details and release fields when you have them.
+
+```json
+{
+  "id": "my-next-plugin",
+  "name": "My Next Plug-in",
+  "state": "in-progress"
+}
+```
+
+Edit `name`, `category`, `description`, `hint` and `notes` to change what MAXsys displays. Use `keywords` for extra search terms, such as `"keywords": ["weather", "QNH"]`. To hide a retired plug-in from the general list, set `"hidden": true` on its entry. To take it out of the catalogue entirely, delete its entry from `plugins`. People with a MAXsys-managed installation can still find it under **Installed** and remove it. AO Sweatbox is currently listed as retired.
+
+### Publish a plug-in release
+
+1. Name the ZIP `<id>.zip` and place profile files under `Plugins/` at their intended paths. Upload it to a new [GitHub Release](https://github.com/maxbelbin/MAXsys/releases) tag. AO Sweatbox and Aura Intro use the file lists shown in their existing catalogue entries.
+2. In `catalog.json`, set `state` to `available`, enter the three-part `version`, set `package` to `packages/<id>.zip`, and list the exact ZIP paths in `files`. Set `download_url` to the tagged release asset or the repository’s raw `main/packages/<id>.zip` URL.
+3. Get the ZIP checksum in PowerShell with `Get-FileHash -Algorithm SHA256 .\my-plugin.zip`, then put the lowercase value in `sha256`. MAXsys verifies the checksum before installing.
+
+From the repository root, run `go test ./internal/feed -run '^TestRepositoryCatalogue$' -count=1` to check the edited catalogue before publishing it.
 
 ## Publish a MAXsys installer update
 

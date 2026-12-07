@@ -23,7 +23,7 @@ const maxArchiveSize = 128 << 20
 // Packages resolves the selected release to checked package bytes. Cached ZIPs
 // and offline bundles are only used when they match that release.
 func (c *Client) Packages(ctx context.Context, entry mods.Entry) (fs.FS, func(), error) {
-	if entry.State != "" && entry.State != "available" {
+	if !entry.Installable() {
 		return nil, nil, errors.New("this plug-in is unavailable to install")
 	}
 	if !validID.MatchString(entry.ID) || entry.Package != "packages/"+entry.ID+".zip" {
