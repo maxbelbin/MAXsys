@@ -94,8 +94,9 @@
         "AO-Sweatbox-Setup.exe"
       ],
       "sha256": "cc5c1208b36d7ead5711bf30184d6c80d2909578d4c1de32c8f6d88062bad60d",
-      "state": "available",
-      "download_url": "https://github.com/maxbelbin/MAXsys/releases/download/v1.1.0/ao-sweatbox.zip"
+      "state": "retired",
+      "download_url": "https://github.com/maxbelbin/MAXsys/releases/download/v1.1.0/ao-sweatbox.zip",
+      "notes": "AO Sweatbox is temporarily withdrawn from MAXsys. You can remove an existing installation here."
     },
     {
       "id": "metar-circles",
