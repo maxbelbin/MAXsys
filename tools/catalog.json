@@ -1,0 +1,219 @@
+[
+  {
+    "id": "afk-timer",
+    "name": "AFK Timer",
+    "category": "Coordination",
+    "version": "0.1.2",
+    "description": "Mark tracks as AFK and show when they are due back. Adds AFK above the callsign in the track menu.",
+    "source": "vatSys-AFK-Timer-v0.1.2.zip",
+    "prefix": "AfkTimer/",
+    "destination": "Plugins/AfkTimer/"
+  },
+  {
+    "id": "area-qnh",
+    "name": "Area QNH Map",
+    "category": "Weather",
+    "version": "0.2.0",
+    "description": "Shows Australian Area QNH on the radar and adds route QNH and watched areas.",
+    "source": "AreaQNH-v0.2.0.zip",
+    "prefix": "AreaQNH/",
+    "destination": "Plugins/AreaQNH/"
+  },
+  {
+    "id": "smooth-tracks",
+    "name": "Smooth Tracks",
+    "category": "Radar",
+    "version": "0.1.2",
+    "description": "Smooths aircraft track movement between radar position updates.",
+    "hint": "If you installed Smooth Tracks in the vatSys program folder before, remove that copy before installing it into this profile.",
+    "source": "Smooth.Tracks.Plugin.v0.1.2.zip",
+    "prefix": "Smooth Tracks Plugin v0.1.2/Smooth Tracks Plugin/",
+    "destination": "Plugins/Smooth Tracks Plugin/",
+    "sha256": "a714d084724fb2c2504c35e66ddb7a5e920c2061259c9362b38fccdf5f486cc3",
+    "notices": {
+      "Plugins/Smooth Tracks Plugin/Harmony-LICENSE.txt": [
+        "AreaQNH-v0.2.0.zip",
+        "AreaQNH/Harmony-LICENSE.txt"
+      ]
+    }
+  },
+  {
+    "id": "radar-3d",
+    "name": "3D Radar",
+    "category": "Radar",
+    "version": "0.1.0",
+    "description": "View aircraft, terrain and controlled airspace in a 3D radar window.",
+    "source": "vatSys-3D-Radar-v0.1.0.zip",
+    "prefix": "Radar3D/",
+    "destination": "Plugins/Radar3D/",
+    "extras": {
+      "README.md": "Plugins/Radar3D/README.md"
+    }
+  },
+  {
+    "id": "tower-view",
+    "name": "Tower View",
+    "category": "Radar",
+    "version": "0.2.0",
+    "description": "Opens a 3D airport view with aerial imagery and FSLTL model matching.",
+    "source": "vatSys-Tower-View-v0.2.0.zip",
+    "prefix": "TowerView/",
+    "destination": "Plugins/TowerView/",
+    "extras": {
+      "CREDITS.md": "Plugins/TowerView/CREDITS.md",
+      "README.md": "Plugins/TowerView/README.md"
+    }
+  },
+  {
+    "id": "ao-sweatbox",
+    "name": "AO Sweatbox",
+    "category": "Training",
+    "version": "0.7.0",
+    "mode": "sweatbox",
+    "description": "Adds the Air Oceanic Sweatbox connection to vatSys. Its installer lets you choose profiles and installs the local connector.",
+    "hint": "Removal opens the AO uninstaller, which removes AO Sweatbox from every profile it manages for this Windows account.",
+    "source": "AO-Sweatbox-v0.7.0.zip",
+    "extras": {
+      "ao-sweatbox/installer/dist/AO-Sweatbox-Setup.exe": "AO-Sweatbox-Setup.exe"
+    }
+  },
+  {
+    "id": "metar-circles",
+    "name": "METAR Circles",
+    "category": "Weather",
+    "version": "0.1.0",
+    "description": "Draws flight category circles around aerodromes with METARs available on hover.",
+    "source": "vatSys-METAR-Circles-v0.1.0.zip",
+    "prefix": "METARCircles/",
+    "destination": "Plugins/METARCircles/"
+  },
+  {
+    "id": "vertical-rate",
+    "name": "Vertical Rate Labels",
+    "category": "Radar",
+    "version": "1.2.0",
+    "description": "Shows aircraft vertical speed on radar labels. Built from your Vertical Rate Labels source against vatSys.",
+    "source": "vatsys.VerticalRateLabels.dll",
+    "destination": "Plugins/VerticalRateLabels/vatsys.VerticalRateLabels.dll",
+    "sha256": "48f1b5c58389424c4ce8494151d3fdc2d0b5d47b2dcead4b0b88fb7cdea49490"
+  },
+  {
+    "id": "window-tabs",
+    "name": "Ground and Air Window Tabs",
+    "category": "Workspace",
+    "version": "0.1.1",
+    "description": "Adds tabs to Ground and Air windows, with keyboard shortcuts and per-tab close buttons.",
+    "source": "vatSys-Window-Tabs-v0.1.1.zip",
+    "prefix": "WindowTabs/",
+    "destination": "Plugins/WindowTabs/"
+  },
+  {
+    "id": "approach-monitor",
+    "name": "Approach Monitor",
+    "category": "Radar",
+    "version": "0.1.4",
+    "description": "Displays a vertical approach profile and deviations from the selected glidepath.",
+    "source": "vatSys-Approach-Monitor-v0.1.4.zip",
+    "prefix": "ApproachMonitor/",
+    "destination": "Plugins/ApproachMonitor/"
+  },
+  {
+    "id": "audio-manager",
+    "name": "Audio Manager",
+    "category": "Audio",
+    "version": "0.1.2",
+    "description": "Routes individual vatSys sounds to audio devices and adjusts their volume.",
+    "hint": "Built for vatSys 1.4.20. The plug-in reports a compatibility issue if the host audio interface has changed.",
+    "source": "vatSys-Audio-Manager-v0.1.2.zip",
+    "prefix": "AudioManager/",
+    "destination": "Plugins/AudioManager/"
+  },
+  {
+    "id": "vscs-volume",
+    "name": "VSCS Frequency Volume",
+    "category": "Audio",
+    "version": "0.1.2",
+    "description": "Adds individual receive volume controls for VSCS frequencies.",
+    "hint": "Built for vatSys 1.4.20 and GeoVR.Client 2.2.0.0.",
+    "source": "vatSys-VSCS-Frequency-Volume-v0.1.2.zip",
+    "prefix": "VSCSFrequencyVolume/",
+    "destination": "Plugins/VSCSFrequencyVolume/"
+  },
+  {
+    "id": "controller-logoff",
+    "name": "Controller Logoff",
+    "category": "Coordination",
+    "version": "1.1.2",
+    "description": "Adds controller logoff information to the vatSys Connection window.",
+    "source": "ControllerLogoff.dll",
+    "destination": "Plugins/ControllerLogoff.dll",
+    "sha256": "1018a65e4e9f9d47fbd7c878bafc60f0e9609d1f70a9ca2eb08bb56b1b717794"
+  },
+  {
+    "id": "oz-info-list",
+    "name": "OzInfoList",
+    "category": "Workspace",
+    "version": "0.1.0",
+    "description": "Wraps the loaded plug-in list in Info so the window stays readable.",
+    "source": "OzInfoList-v0.1.0.zip",
+    "prefix": "Plugins/OzInfoList/",
+    "destination": "Plugins/OzInfoList/"
+  },
+  {
+    "id": "aura-intro",
+    "name": "Aura Intro",
+    "category": "Workspace",
+    "version": "0.4.3",
+    "mode": "aura",
+    "description": "Adds the vatSys startup intro. Aura Setup handles the launcher, shortcuts and optional sounds.",
+    "hint": "To remove Aura, choose Restore previous setup in Aura Setup. This restores the change for this Windows account.",
+    "source": "vatSys-Aura-Intro-v0.4.3.zip",
+    "prefix": "AuraIntro/",
+    "destination": "AuraIntro/",
+    "extras": {
+      "AuraSetup.exe": "AuraSetup.exe",
+      "AuraSetup.exe.config": "AuraSetup.exe.config"
+    }
+  },
+  {
+    "id": "tx-ring",
+    "name": "TX Ring",
+    "category": "Coordination",
+    "description": "Highlights the aircraft of a controller or pilot transmission with a cyan ring.",
+    "version": "0.1.1",
+    "source": "VatSys-TxRing-v0.1.1.zip",
+    "extras": {
+      "VatSys-TxRing-v0.1.1/TxRing.Plugin.dll": "Plugins/TxRing/TxRing.Plugin.dll",
+      "VatSys-TxRing-v0.1.1/LICENSE.txt": "Plugins/TxRing/LICENSE.txt",
+      "VatSys-TxRing-v0.1.1/README.md": "Plugins/TxRing/README.md"
+    }
+  },
+  {
+    "id": "live-themes",
+    "name": "Live Themes",
+    "category": "Workspace",
+    "description": "Adjusts vatSys radar colours, brightness and presets live from Settings.",
+    "version": "1.0.0",
+    "source": "vatsys.LiveThemes.dll",
+    "destination": "Plugins/LiveThemes/vatsys.LiveThemes.dll"
+  },
+  {
+    "id": "traffic-workload",
+    "name": "Traffic Workload Forecast",
+    "category": "Coordination",
+    "description": "Shows sector occupancy and forecasts inbound and outbound traffic.",
+    "version": "1.0.0",
+    "source": "vatsys.TrafficWorkloadForecast.dll",
+    "destination": "Plugins/TrafficWorkloadForecast/vatsys.TrafficWorkloadForecast.dll"
+  },
+  {
+    "id": "prm",
+    "name": "Precision Runway Monitor",
+    "category": "Radar",
+    "description": "Displays the parallel-approach radar scope, monitored tracks and optional glidepaths for Sydney.",
+    "version": "1.1.0",
+    "source": "vatSys-PRM-v1.1.0.zip",
+    "prefix": "PRM/",
+    "destination": "Plugins/PRM/"
+  }
+]

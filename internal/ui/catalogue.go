@@ -1,0 +1,111 @@
+package ui
+
+import (
+	"path"
+	"strings"
+
+	"maxsys/internal/mods"
+)
+
+const (
+	statusOtherProfile = "Installed elsewhere"
+	statusRetired      = "Retired"
+	statusInProgress   = "In progress"
+)
+
+type catalogueRow struct {
+	entry  mods.Entry
+	status string
+	err    error
+}
+
+func (row catalogueRow) displayStatus() string {
+	switch row.entry.State {
+	case "in-progress":
+		return statusInProgress
+	case "retired":
+		return statusRetired
+	default:
+		return row.status
+	}
+}
+
+func (row catalogueRow) canInstall() bool {
+	return row.err == nil && row.entry.Installable() &&
+		row.entry.Package != "" && row.status != mods.StatusNewer
+}
+
+func (row catalogueRow) canImport() bool {
+	return row.err == nil && row.entry.Installable() &&
+		row.entry.Mode == "" && len(row.entry.Files) > 0
+}
+
+func (row catalogueRow) canChooseDLL() bool {
+	dllCount := 0
+	for _, filename := range row.entry.Files {
+		switch strings.ToLower(path.Ext(filename)) {
+		case ".dll":
+			dllCount++
+		case ".txt", ".md":
+		default:
+			return false
+		}
+	}
+	return dllCount == 1
+}
+
+func (row catalogueRow) canRemove() bool {
+	if row.err != nil {
+		return false
+	}
+	switch row.status {
+	case mods.StatusInstalled, mods.StatusNewer, mods.StatusUpdate, mods.StatusRepair, statusOtherProfile:
+		return true
+	default:
+		return false
+	}
+}
+
+func (row catalogueRow) detailBody() string {
+	var paragraphs []string
+	switch row.entry.State {
+	case "in-progress":
+		note := row.entry.Notes
+		if note == "" {
+			note = "This plug-in is still in development."
+		}
+		paragraphs = append(paragraphs, note)
+	case "retired":
+		note := row.entry.Notes
+		if note == "" {
+			note = "This plug-in has been retired from the catalogue."
+		}
+		paragraphs = append(paragraphs, note)
+	}
+	if !row.entry.Installable() && row.canRemove() {
+		paragraphs = append(paragraphs, "You can remove the installed copy.")
+	}
+	paragraphs = appendParagraph(paragraphs, row.entry.Description)
+	if row.entry.Installable() && row.entry.Notes != "" {
+		paragraphs = append(paragraphs, "Release notes\n"+row.entry.Notes)
+	}
+	if row.err != nil {
+		paragraphs = append(paragraphs, row.err.Error())
+	}
+	paragraphs = appendParagraph(paragraphs, row.entry.Hint)
+	if row.entry.Mode == "" && len(row.entry.Files) > 0 {
+		files := make([]string, 0, len(row.entry.Files))
+		for _, filename := range row.entry.Files {
+			files = append(files, path.Base(filename))
+		}
+		paragraphs = append(paragraphs, "Profile files\n"+strings.Join(files, ", "))
+	}
+	return strings.Join(paragraphs, "\n\n")
+}
+
+func appendParagraph(paragraphs []string, text string) []string {
+	if text != "" {
+		return append(paragraphs, text)
+	}
+	return paragraphs
+}

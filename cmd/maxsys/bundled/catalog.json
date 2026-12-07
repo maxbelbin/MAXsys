@@ -1,0 +1,260 @@
+[
+  {
+    "id": "afk-timer",
+    "name": "AFK Timer",
+    "category": "Coordination",
+    "description": "Mark tracks as AFK and show when they are due back. Adds AFK above the callsign in the track menu.",
+    "version": "0.1.2",
+    "package": "packages/afk-timer.zip",
+    "files": [
+      "Plugins/AfkTimer/INSTALL.txt",
+      "Plugins/AfkTimer/vatSys.AfkTimer.dll"
+    ],
+    "sha256": "241987cba74899a259a3799c68941c5c7d501c16186420f13d79765ba042b605"
+  },
+  {
+    "id": "area-qnh",
+    "name": "Area QNH Map",
+    "category": "Weather",
+    "description": "Shows Australian Area QNH on the radar and adds route QNH and watched areas.",
+    "version": "0.2.0",
+    "package": "packages/area-qnh.zip",
+    "files": [
+      "Plugins/AreaQNH/0Harmony.dll",
+      "Plugins/AreaQNH/AreaQNH.dll",
+      "Plugins/AreaQNH/Harmony-LICENSE.txt",
+      "Plugins/AreaQNH/INSTALL.txt"
+    ],
+    "sha256": "c4464f851e60f37395f8b3bb903d8fc811242c99825e0401e1a658960fa0e0ea"
+  },
+  {
+    "id": "smooth-tracks",
+    "name": "Smooth Tracks",
+    "category": "Radar",
+    "description": "Smooths aircraft track movement between radar position updates.",
+    "version": "0.1.2",
+    "hint": "If you installed Smooth Tracks in the vatSys program folder before, remove that copy before installing it into this profile.",
+    "package": "packages/smooth-tracks.zip",
+    "files": [
+      "Plugins/Smooth Tracks Plugin/0Harmony.dll",
+      "Plugins/Smooth Tracks Plugin/Harmony-LICENSE.txt",
+      "Plugins/Smooth Tracks Plugin/vatsys.SmoothTracks.dll"
+    ],
+    "sha256": "1b400fd6afa1294de180da30929c4e83644028c7e420e681a83849b6843f7db5"
+  },
+  {
+    "id": "radar-3d",
+    "name": "3D Radar",
+    "category": "Radar",
+    "description": "View aircraft, terrain and controlled airspace in a 3D radar window.",
+    "version": "0.1.0",
+    "package": "packages/radar-3d.zip",
+    "files": [
+      "Plugins/Radar3D/README.md",
+      "Plugins/Radar3D/Radar3D.dll"
+    ],
+    "sha256": "ff947a774f0e2c0530e633a4d4abd7ead22f1557200c5ffd693620989024468a"
+  },
+  {
+    "id": "tower-view",
+    "name": "Tower View",
+    "category": "Radar",
+    "description": "Opens a 3D airport view with aerial imagery and FSLTL model matching.",
+    "version": "0.2.0",
+    "package": "packages/tower-view.zip",
+    "files": [
+      "Plugins/TowerView/CREDITS.md",
+      "Plugins/TowerView/README.md",
+      "Plugins/TowerView/TowerView.dll"
+    ],
+    "sha256": "0dfa6ffa066627b198b37e2ab95271670e54aef4a02b8fef96afa8762fb41698"
+  },
+  {
+    "id": "ao-sweatbox",
+    "name": "AO Sweatbox",
+    "category": "Training",
+    "description": "Adds the Air Oceanic Sweatbox connection to vatSys. Its installer lets you choose profiles and installs the local connector.",
+    "version": "0.7.0",
+    "hint": "Removal opens the AO uninstaller, which removes AO Sweatbox from every profile it manages for this Windows account.",
+    "mode": "sweatbox",
+    "package": "packages/ao-sweatbox.zip",
+    "files": [
+      "AO-Sweatbox-Setup.exe"
+    ],
+    "sha256": "cc5c1208b36d7ead5711bf30184d6c80d2909578d4c1de32c8f6d88062bad60d"
+  },
+  {
+    "id": "metar-circles",
+    "name": "METAR Circles",
+    "category": "Weather",
+    "description": "Draws flight category circles around aerodromes with METARs available on hover.",
+    "version": "0.1.0",
+    "package": "packages/metar-circles.zip",
+    "files": [
+      "Plugins/METARCircles/0Harmony.dll",
+      "Plugins/METARCircles/Harmony-LICENSE.txt",
+      "Plugins/METARCircles/METARCircles.dll",
+      "Plugins/METARCircles/README.md"
+    ],
+    "sha256": "0a014a78e626a7ec5a1c6e691845db82417cefcd383cbbdb29aba911e1a8a101"
+  },
+  {
+    "id": "vertical-rate",
+    "name": "Vertical Rate Labels",
+    "category": "Radar",
+    "description": "Shows aircraft vertical speed on radar labels. Built from your Vertical Rate Labels source against vatSys.",
+    "version": "1.2.0",
+    "package": "packages/vertical-rate.zip",
+    "files": [
+      "Plugins/VerticalRateLabels/vatsys.VerticalRateLabels.dll"
+    ],
+    "sha256": "2504b3f2b3c3699dc3af867b12f077384b9f7226d78b55c77d4490e462be3a79"
+  },
+  {
+    "id": "window-tabs",
+    "name": "Ground and Air Window Tabs",
+    "category": "Workspace",
+    "description": "Adds tabs to Ground and Air windows, with keyboard shortcuts and per-tab close buttons.",
+    "version": "0.1.1",
+    "package": "packages/window-tabs.zip",
+    "files": [
+      "Plugins/WindowTabs/WindowTabs.dll"
+    ],
+    "sha256": "0aecb67b22223d34b20765df279b3c3a25dc2808585dd4aa789373e815c35fe1"
+  },
+  {
+    "id": "approach-monitor",
+    "name": "Approach Monitor",
+    "category": "Radar",
+    "description": "Displays a vertical approach profile and deviations from the selected glidepath.",
+    "version": "0.1.4",
+    "package": "packages/approach-monitor.zip",
+    "files": [
+      "Plugins/ApproachMonitor/INSTALL.txt",
+      "Plugins/ApproachMonitor/Open Approach Monitor.cmd",
+      "Plugins/ApproachMonitor/vatSys.ApproachMonitor.dll"
+    ],
+    "sha256": "7c9f56ec7a227b6353233aa40c76113659c99656340931eacd1b655fe28bfa44"
+  },
+  {
+    "id": "audio-manager",
+    "name": "Audio Manager",
+    "category": "Audio",
+    "description": "Routes individual vatSys sounds to audio devices and adjusts their volume.",
+    "version": "0.1.2",
+    "hint": "Built for vatSys 1.4.20. The plug-in reports a compatibility issue if the host audio interface has changed.",
+    "package": "packages/audio-manager.zip",
+    "files": [
+      "Plugins/AudioManager/INSTALL.md",
+      "Plugins/AudioManager/vatSys.AudioManager.dll"
+    ],
+    "sha256": "3528476e7605e170b6713cf62ef2ca028edf3b2e79d2f310819c59ccb76fcf64"
+  },
+  {
+    "id": "vscs-volume",
+    "name": "VSCS Frequency Volume",
+    "category": "Audio",
+    "description": "Adds individual receive volume controls for VSCS frequencies.",
+    "version": "0.1.2",
+    "hint": "Built for vatSys 1.4.20 and GeoVR.Client 2.2.0.0.",
+    "package": "packages/vscs-volume.zip",
+    "files": [
+      "Plugins/VSCSFrequencyVolume/README.md",
+      "Plugins/VSCSFrequencyVolume/vatSys.VSCSFrequencyVolume.dll"
+    ],
+    "sha256": "e7ed64bbcc2925753d53c41c5bca441eaa5b80d646ed1692511557a6becfc4b2"
+  },
+  {
+    "id": "controller-logoff",
+    "name": "Controller Logoff",
+    "category": "Coordination",
+    "description": "Adds controller logoff information to the vatSys Connection window.",
+    "version": "1.1.2",
+    "package": "packages/controller-logoff.zip",
+    "files": [
+      "Plugins/ControllerLogoff.dll"
+    ],
+    "sha256": "96ffbc20453f49a0b04d2afbb80893d173751ad352dddbc18a6a424f881af787"
+  },
+  {
+    "id": "oz-info-list",
+    "name": "OzInfoList",
+    "category": "Workspace",
+    "description": "Wraps the loaded plug-in list in Info so the window stays readable.",
+    "version": "0.1.0",
+    "package": "packages/oz-info-list.zip",
+    "files": [
+      "Plugins/OzInfoList/OzInfoList.dll"
+    ],
+    "sha256": "615bf7132caeb777b116ad7a52f41fe86248cd2ade54508523724dbd1138d636"
+  },
+  {
+    "id": "aura-intro",
+    "name": "Aura Intro",
+    "category": "Workspace",
+    "description": "Adds the vatSys startup intro. Aura Setup handles the launcher, shortcuts and optional sounds.",
+    "version": "0.4.3",
+    "hint": "To remove Aura, choose Restore previous setup in Aura Setup. This restores the change for this Windows account.",
+    "mode": "aura",
+    "package": "packages/aura-intro.zip",
+    "files": [
+      "AuraIntro/AuraIntro.dll",
+      "AuraIntro/AuraStart.exe",
+      "AuraIntro/AuraStart.exe.config",
+      "AuraSetup.exe",
+      "AuraSetup.exe.config"
+    ],
+    "sha256": "d8626cb395d8456309eb7cd88114179e971b2b9288d2ef8690ce449d92648857"
+  },
+  {
+    "id": "tx-ring",
+    "name": "TX Ring",
+    "category": "Coordination",
+    "description": "Highlights the aircraft of a controller or pilot transmission with a cyan ring.",
+    "version": "0.1.1",
+    "package": "packages/tx-ring.zip",
+    "files": [
+      "Plugins/TxRing/LICENSE.txt",
+      "Plugins/TxRing/README.md",
+      "Plugins/TxRing/TxRing.Plugin.dll"
+    ],
+    "sha256": "3474341235e3f97647602bcbc5a929b46ade4fd60aeb3174fe565c7005eabd4c"
+  },
+  {
+    "id": "live-themes",
+    "name": "Live Themes",
+    "category": "Workspace",
+    "description": "Adjusts vatSys radar colours, brightness and presets live from Settings.",
+    "version": "1.0.0",
+    "package": "packages/live-themes.zip",
+    "files": [
+      "Plugins/LiveThemes/vatsys.LiveThemes.dll"
+    ],
+    "sha256": "1a9b92c8b866d425d3757c82f4b8be5a8a56cb401d38908e14d3e1d41db920a9"
+  },
+  {
+    "id": "traffic-workload",
+    "name": "Traffic Workload Forecast",
+    "category": "Coordination",
+    "description": "Shows sector occupancy and forecasts inbound and outbound traffic.",
+    "version": "1.0.0",
+    "package": "packages/traffic-workload.zip",
+    "files": [
+      "Plugins/TrafficWorkloadForecast/vatsys.TrafficWorkloadForecast.dll"
+    ],
+    "sha256": "23c5b67b39a700d5874c3ab6bbb5b0d774ba3f942a5fa88779dd4e5231aebf0e"
+  },
+  {
+    "id": "prm",
+    "name": "Precision Runway Monitor",
+    "category": "Radar",
+    "version": "1.1.0",
+    "description": "Displays the parallel-approach radar scope, monitored tracks and optional glidepaths for Sydney.",
+    "package": "packages/prm.zip",
+    "files": [
+      "Plugins/PRM/INSTALL.txt",
+      "Plugins/PRM/vatSys.PRM.dll"
+    ],
+    "sha256": "cf0d5f04ed8e7e05801f8b0407758e17fecf00728f288a3f65372816f27d3ab0"
+  }
+]
