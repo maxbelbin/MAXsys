@@ -297,6 +297,22 @@
       "sha256": "cf0d5f04ed8e7e05801f8b0407758e17fecf00728f288a3f65372816f27d3ab0",
       "state": "available",
       "download_url": "https://github.com/maxbelbin/MAXsys/releases/download/v1.1.0/prm.zip"
+    },
+    {
+      "id": "smooth-motion",
+      "name": "Smooth Motion",
+      "category": "Workspace",
+      "description": "Adds fades and slide reveals to menus and windows, with crossfades for standard tabs.",
+      "version": "1.0.0",
+      "hint": "Adjust the effects in vatSys under Tools → Smooth Motion.",
+      "package": "packages/smooth-motion.zip",
+      "files": [
+        "Plugins/SmoothMotion/README.md",
+        "Plugins/SmoothMotion/vatSys.SmoothMotion.dll"
+      ],
+      "sha256": "dc8f83e092e166a8cb7b1252dad920283f6f2bec9b13e0d8e87fb324b3fb2654",
+      "state": "available",
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/smooth-motion.zip"
     }
   ]
 }
