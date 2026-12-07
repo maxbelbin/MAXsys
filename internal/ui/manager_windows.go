@@ -23,6 +23,16 @@ const (
 )
 
 const (
+	idStatusFilter  = 108
+	cbsDropDownList = 0x0003
+	cbAddString     = 0x0143
+	cbGetCurSel     = 0x0147
+	cbSetCurSel     = 0x014e
+	cbSetItemHeight = 0x0153
+	cbnSelChange    = 1
+)
+
+const (
 	actionPreparing = iota
 	actionApplying
 	actionCancelled
@@ -41,30 +51,32 @@ type actionResult struct {
 }
 
 type window struct {
-	hwnd         uintptr
-	dpi          int
-	controlError error
-	entries      []mods.Entry
-	bundled      map[string]mods.Entry
-	packages     fs.FS
-	ctx          context.Context
-	feed         *feed.Client
-	feedStatus   string
-	stopRefresh  context.CancelFunc
-	refreshID    uintptr
-	feedResult   chan catalogueResult
-	root         string
-	rows         []catalogueRow
-	filtered     []int
-	searchText   string
-	feedback     string
-	action       *modOperation
-	detailsText  string
+	hwnd            uintptr
+	dpi             int
+	controlError    error
+	entries         []mods.Entry
+	bundled         map[string]mods.Entry
+	packages        fs.FS
+	ctx             context.Context
+	feed            *feed.Client
+	feedStatus      string
+	stopRefresh     context.CancelFunc
+	refreshID       uintptr
+	feedResult      chan catalogueResult
+	installerUpdate chan launcherUpdateResult
+	root            string
+	rows            []catalogueRow
+	filtered        []int
+	searchText      string
+	statusFilter    catalogueFilter
+	feedback        string
+	action          *modOperation
+	detailsText     string
 
-	browse, refreshButton, search, catalogue   uintptr
-	install, remove, importZIP, detailsTextBox uintptr
-	graphics                                   graphics
-	geometry                                   geometry
+	browse, refreshButton, search, statusBox, catalogue uintptr
+	install, remove, importZIP, detailsTextBox          uintptr
+	graphics                                            graphics
+	geometry                                            geometry
 }
 
 func (w *window) createControls() error {
@@ -77,6 +89,7 @@ func (w *window) createControls() error {
 		{&w.browse, "BUTTON", "&Browse…", wsTabStop | bsOwnerDraw, 0, idBrowse},
 		{&w.refreshButton, "BUTTON", "Re&fresh", wsTabStop | bsOwnerDraw, 0, idRefresh},
 		{&w.search, "EDIT", "", wsTabStop | 0x0080, wsExClientEdge, idSearch},
+		{&w.statusBox, "COMBOBOX", "Filter by status", wsTabStop | wsVScroll | cbsDropDownList, 0, idStatusFilter},
 		{&w.catalogue, "LISTBOX", "", wsTabStop | wsVScroll | wsBorder | lbsNotify | lbsNoIntegral | lbsOwnerDraw | lbsHasStrings, 0, idCatalogue},
 		{&w.detailsTextBox, "EDIT", "", wsTabStop | wsVScroll | esMultiline | esAutoVScroll | esReadOnly, 0, idDetails},
 		{&w.install, "BUTTON", "&Install", wsTabStop | bsOwnerDraw, 0, idInstall},
@@ -91,6 +104,10 @@ func (w *window) createControls() error {
 		*control.destination = hwnd
 	}
 	sendMessage.Call(w.search, emSetCueBanner, 1, uintptr(ptr(utf16("Search mods"))))
+	for _, label := range catalogueFilters {
+		sendMessage.Call(w.statusBox, cbAddString, 0, uintptr(ptr(utf16(label))))
+	}
+	sendMessage.Call(w.statusBox, cbSetCurSel, uintptr(w.statusFilter), 0)
 	w.applyControlFonts()
 	return nil
 }
@@ -99,6 +116,9 @@ func (w *window) applyControlFonts() {
 	sendMessage.Call(w.search, wmSetFont, w.graphics.normal, 1)
 	margin := uintptr(w.scale(8))
 	sendMessage.Call(w.search, emSetMargins, 3, margin|(margin<<16))
+	sendMessage.Call(w.statusBox, wmSetFont, w.graphics.normal, 1)
+	sendMessage.Call(w.statusBox, cbSetItemHeight, ^uintptr(0), uintptr(w.scale(24)))
+	sendMessage.Call(w.statusBox, cbSetItemHeight, 0, uintptr(w.scale(24)))
 	sendMessage.Call(w.catalogue, wmSetFont, w.graphics.normal, 1)
 	sendMessage.Call(w.catalogue, lbSetItemHeight, 0, uintptr(w.scale(58)))
 	sendMessage.Call(w.detailsTextBox, wmSetFont, w.graphics.normal, 1)
@@ -157,6 +177,9 @@ func (w *window) updateCatalogue(selectedID string) {
 	sendMessage.Call(w.catalogue, lbResetContent, 0, 0)
 	selectedIndex := 0
 	for index, row := range w.rows {
+		if !row.matchesFilter(w.statusFilter) {
+			continue
+		}
 		status := row.displayStatus()
 		text := strings.ToLower(strings.Join([]string{row.entry.Name, row.entry.ID, row.entry.Category, row.entry.Description, status}, " "))
 		compact := compactSearchTerm(text)
@@ -210,8 +233,8 @@ func (w *window) updateActions() {
 	enable(w.install, selected && w.canAct(idInstall, row))
 	enable(w.remove, selected && w.canAct(idRemove, row))
 	enable(w.importZIP, selected && w.canAct(idImport, row))
-	enable(w.browse, w.action == nil)
-	enable(w.refreshButton, w.action == nil)
+	enable(w.browse, w.profileActionsEnabled())
+	enable(w.refreshButton, w.profileActionsEnabled())
 	w.updateDetails(row, selected)
 	invalidateRect.Call(w.install, 0, 0)
 	invalidateRect.Call(w.hwnd, 0, 0)
@@ -231,7 +254,7 @@ func (w *window) updateDetails(row catalogueRow, selected bool) {
 }
 
 func (w *window) canAct(id uint16, row catalogueRow) bool {
-	if w.action != nil || (w.root == "" && row.entry.Mode == "") {
+	if !w.profileActionsEnabled() || (w.root == "" && row.entry.Mode == "") {
 		return false
 	}
 	switch id {
@@ -246,6 +269,10 @@ func (w *window) canAct(id uint16, row catalogueRow) bool {
 	}
 }
 
+func (w *window) profileActionsEnabled() bool {
+	return w.action == nil && w.installerUpdate == nil
+}
+
 func (w *window) command(id, notice uint16) bool {
 	switch id {
 	case idSearch:
@@ -254,16 +281,25 @@ func (w *window) command(id, notice uint16) bool {
 			selected, _ := w.current()
 			w.updateCatalogue(selected.entry.ID)
 		}
+	case idStatusFilter:
+		if notice == cbnSelChange {
+			index, _, _ := sendMessage.Call(w.statusBox, cbGetCurSel, 0, 0)
+			if index < uintptr(len(catalogueFilters)) {
+				selected, _ := w.current()
+				w.statusFilter = catalogueFilter(index)
+				w.updateCatalogue(selected.entry.ID)
+			}
+		}
 	case idCatalogue:
 		if notice == lbnSelChange {
 			w.updateActions()
 		}
 	case idBrowse:
-		if notice == 0 && w.action == nil {
+		if notice == 0 && w.profileActionsEnabled() {
 			w.browseProfile()
 		}
 	case idRefresh:
-		if notice == 0 && w.action == nil {
+		if notice == 0 && w.profileActionsEnabled() {
 			if w.root == "" || !isProfile(w.root) {
 				w.root = initialProfile()
 			}
@@ -271,7 +307,7 @@ func (w *window) command(id, notice uint16) bool {
 			w.startCatalogueRefresh()
 		}
 	case idInstall, idRemove, idImport:
-		if notice == 0 && w.action == nil {
+		if notice == 0 && w.profileActionsEnabled() {
 			if row, selected := w.current(); selected {
 				w.act(id, row)
 			}

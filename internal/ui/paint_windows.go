@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"maxsys/internal/appinfo"
 	"maxsys/internal/mods"
 )
 
@@ -138,7 +139,8 @@ func (w *window) layout() {
 	}
 	position(w.browse, w.rc(right-195, 128, right-107, 163))
 	position(w.refreshButton, w.rc(right-99, 128, right-16, 163))
-	position(w.search, w.rc(left, 229, listRight, 261))
+	position(w.search, w.rc(left, 229, listRight-142, 261))
+	position(w.statusBox, w.rc(listRight-134, 229, listRight, 229+216))
 	position(w.catalogue, w.geometry.list)
 	position(w.detailsTextBox, w.rc(panelLeft+18, top+120, right-14, bottom-70))
 	position(w.install, w.rc(panelLeft+17, bottom-53, panelLeft+145, bottom-17))
@@ -168,6 +170,8 @@ func (w *window) paint() {
 	drawLabel(dc, w.graphics.normal, lightInk, w.rc(27, 58, g.width-27, 83), "vatSys Mod Manager", dtSingleLine|dtVCenter)
 	drawLabel(dc, w.graphics.strong, white, w.rc(g.width-365, 18, g.width-27, 48), w.feedStatus, dtSingleLine|dtVCenter|dtRight|dtEndEllipsis)
 	drawLabel(dc, w.graphics.small, lightInk, w.rc(g.width-365, 46, g.width-27, 70), w.updateCountLabel(), dtSingleLine|dtVCenter|dtRight|dtEndEllipsis)
+	drawLabel(dc, w.graphics.small, lightInk, w.rc(g.width-365, 70, g.width-27, 88),
+		"v"+appinfo.Version+"  ·  Created by "+appinfo.Author, dtSingleLine|dtVCenter|dtRight|dtEndEllipsis)
 
 	w.frame(dc, g.path, white, border)
 	drawLabel(dc, w.graphics.strong, ink, w.rc(42, 120, g.width-230, 144), "vatSys profile", dtSingleLine|dtVCenter)
@@ -194,8 +198,12 @@ func (w *window) paintDetails(dc uintptr) {
 	row, found := w.current()
 	if !found {
 		drawLabel(dc, w.graphics.detail, ink, w.rc(left, top+17, right, top+53), "No matching mods", dtSingleLine|dtVCenter)
+		hint := "Try another search or status."
+		if w.root == "" && (w.statusFilter == filterInstalled || w.statusFilter == filterUpdates) {
+			hint = "Choose a vatSys profile to see its mods."
+		}
 		drawLabel(dc, w.graphics.normal, muted, w.rc(left, top+64, right, top+90),
-			"Try a different name or category.", dtSingleLine|dtEndEllipsis)
+			hint, dtSingleLine|dtEndEllipsis)
 		return
 	}
 

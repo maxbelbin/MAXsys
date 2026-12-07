@@ -19,6 +19,47 @@ type catalogueRow struct {
 	err    error
 }
 
+type catalogueFilter uint8
+
+const (
+	filterAll catalogueFilter = iota
+	filterInstalled
+	filterAvailable
+	filterUpdates
+	filterInProgress
+	filterRetired
+	filterNeedsAttention
+)
+
+var catalogueFilters = [...]string{
+	filterAll:            "All statuses",
+	filterInstalled:      "Installed",
+	filterAvailable:      "Available",
+	filterUpdates:        "Updates",
+	filterInProgress:     "In progress",
+	filterRetired:        "Retired",
+	filterNeedsAttention: "Needs attention",
+}
+
+func (row catalogueRow) matchesFilter(filter catalogueFilter) bool {
+	switch filter {
+	case filterInstalled:
+		return row.canRemove()
+	case filterAvailable:
+		return row.canInstall() && (row.status == mods.StatusAvailable || row.status == "Select profile")
+	case filterUpdates:
+		return row.status == mods.StatusUpdate && row.canInstall()
+	case filterInProgress:
+		return row.entry.State == "in-progress"
+	case filterRetired:
+		return row.entry.State == "retired"
+	case filterNeedsAttention:
+		return row.err != nil || row.status == mods.StatusRepair || row.status == mods.StatusExisting
+	default:
+		return true
+	}
+}
+
 func (row catalogueRow) displayStatus() string {
 	switch row.entry.State {
 	case "in-progress":

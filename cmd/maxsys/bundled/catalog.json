@@ -81,7 +81,9 @@
     "files": [
       "AO-Sweatbox-Setup.exe"
     ],
-    "sha256": "cc5c1208b36d7ead5711bf30184d6c80d2909578d4c1de32c8f6d88062bad60d"
+    "sha256": "cc5c1208b36d7ead5711bf30184d6c80d2909578d4c1de32c8f6d88062bad60d",
+    "state": "retired",
+    "notes": "AO Sweatbox is temporarily withdrawn from MAXsys. You can remove an existing installation here."
   },
   {
     "id": "metar-circles",

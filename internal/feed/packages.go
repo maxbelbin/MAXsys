@@ -50,7 +50,7 @@ func (c *Client) Packages(ctx context.Context, entry mods.Entry) (fs.FS, func(),
 	if c.cacheDir != "" && copyCachedPackage(cachedPath, path, entry.SHA256) == nil {
 		return os.DirFS(dir), cleanup, nil
 	}
-	if err := c.download(ctx, entry, path); err != nil {
+	if err := c.downloadRelease(ctx, entry.DownloadURL, entry.Name, path, entry.SHA256); err != nil {
 		cleanup()
 		return nil, nil, err
 	}
@@ -106,10 +106,10 @@ func cachePackage(source, destination string) {
 	_ = writeFile(destination, file)
 }
 
-func (c *Client) download(ctx context.Context, entry mods.Entry, target string) error {
+func (c *Client) downloadRelease(ctx context.Context, downloadURL, assetName, target, checksum string) error {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, entry.DownloadURL, nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
 	if err != nil {
 		return err
 	}
@@ -119,12 +119,12 @@ func (c *Client) download(ctx context.Context, entry mods.Entry, target string) 
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("GitHub returned HTTP %d downloading %s", response.StatusCode, entry.Name)
+		return fmt.Errorf("GitHub returned HTTP %d downloading %s", response.StatusCode, assetName)
 	}
 	if response.ContentLength > maxArchiveSize {
 		return errors.New("plug-in archive exceeds the download size limit")
 	}
-	return stagePackage(target, response.Body, entry.SHA256)
+	return stagePackage(target, response.Body, checksum)
 }
 
 func stagePackage(target string, source io.Reader, expected string) error {
@@ -171,11 +171,16 @@ func writeFile(path string, source io.Reader) error {
 	return os.Rename(file.Name(), path)
 }
 
-func validPackage(entry mods.Entry) bool {
-	if len(entry.SHA256) != sha256.Size*2 || strings.ToLower(entry.SHA256) != entry.SHA256 {
+func validSHA256(value string) bool {
+	if len(value) != sha256.Size*2 || strings.ToLower(value) != value {
 		return false
 	}
-	if _, err := hex.DecodeString(entry.SHA256); err != nil || entry.Package != "packages/"+entry.ID+".zip" {
+	_, err := hex.DecodeString(value)
+	return err == nil
+}
+
+func validPackage(entry mods.Entry) bool {
+	if !validSHA256(entry.SHA256) || entry.Package != "packages/"+entry.ID+".zip" {
 		return false
 	}
 	if len(entry.DownloadURL) > 512 {

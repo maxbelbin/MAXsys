@@ -272,6 +272,7 @@ func Run(entries []mods.Entry, packages fs.FS) error {
 		return fmt.Errorf("open MAXsys window: %w", err)
 	}
 	w.startCatalogueRefresh()
+	w.startLauncherUpdate()
 	displayWindow.Call(hwnd, 5) // SW_SHOW
 	updateWindow.Call(hwnd)
 
@@ -324,6 +325,15 @@ func windowProc(hwnd, code, wParam, lParam uintptr) uintptr {
 		if !w.canClose() {
 			return 0
 		}
+	case wmLauncherDownloading:
+		if w.installerUpdate != nil {
+			w.feedback = "Downloading the MAXsys update…"
+			invalidateRect.Call(hwnd, 0, 0)
+		}
+		return 0
+	case wmLauncherComplete:
+		w.launcherUpdateComplete()
+		return 0
 	case wmCatalogueComplete:
 		w.catalogueComplete(wParam)
 		return 0
