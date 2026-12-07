@@ -287,16 +287,16 @@
       "id": "prm",
       "name": "Precision Runway Monitor",
       "category": "Radar",
-      "version": "1.1.0",
-      "description": "Displays the parallel-approach radar scope, monitored tracks and optional glidepaths for Sydney.",
+      "version": "1.2.0",
+      "description": "Displays the parallel-approach radar scope, monitored tracks and optional glidepaths for Sydney. Uses the arrival runway from the flight data record.",
       "package": "packages/prm.zip",
       "files": [
         "Plugins/PRM/INSTALL.txt",
         "Plugins/PRM/vatSys.PRM.dll"
       ],
-      "sha256": "cf0d5f04ed8e7e05801f8b0407758e17fecf00728f288a3f65372816f27d3ab0",
+      "sha256": "91aa43b9bb315fae1a1d46d243e3f36438a4f5a48ec79fc37c2036d08f535390",
       "state": "available",
-      "download_url": "https://github.com/maxbelbin/MAXsys/releases/download/v1.1.0/prm.zip"
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/prm.zip"
     },
     {
       "id": "smooth-motion",
