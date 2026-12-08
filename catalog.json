@@ -313,6 +313,22 @@
       "sha256": "dc8f83e092e166a8cb7b1252dad920283f6f2bec9b13e0d8e87fb324b3fb2654",
       "state": "available",
       "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/smooth-motion.zip"
+    },
+    {
+      "id": "vcensar",
+      "name": "vCENSAR",
+      "category": "Coordination",
+      "description": "Monitors SAR cancellation for arrivals at uncontrolled aerodromes, with UTC alarms, extensions and manual watch entries.",
+      "version": "1.0.0",
+      "hint": "Open Tools → vCENSAR and configure automatic watch aerodromes in Settings.",
+      "package": "packages/vcensar.zip",
+      "files": [
+        "Plugins/vCENSAR/README.md",
+        "Plugins/vCENSAR/vatSys.vCENSAR.dll"
+      ],
+      "sha256": "ab88129f1c94e810eeea0402e03bb83a65ff3feb06e85829a106c39e9cb92bb6",
+      "state": "available",
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/vcensar.zip"
     }
   ]
 }

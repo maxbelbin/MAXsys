@@ -40,7 +40,9 @@ Edit `name`, `category`, `description`, `hint` and `notes` to change what MAXsys
 
 ### Publish a plug-in release
 
-1. Name the ZIP `<id>.zip` and place profile files under `Plugins/` at their intended paths. Upload it to a new [GitHub Release](https://github.com/maxbelbin/MAXsys/releases) tag. AO Sweatbox and Aura Intro use the file lists shown in their existing catalogue entries.
+Publish each new vatSys plug-in and each plug-in update to MAXsys as part of its release.
+
+1. Name the ZIP `<id>.zip` and place profile files under `Plugins/` at their intended paths. Commit it under `packages/` or upload it to a [GitHub Release](https://github.com/maxbelbin/MAXsys/releases). AO Sweatbox and Aura Intro use the file lists shown in their existing catalogue entries.
 2. In `catalog.json`, set `state` to `available`, enter the three-part `version`, set `package` to `packages/<id>.zip`, and list the exact ZIP paths in `files`. Set `download_url` to the tagged release asset or the repository’s raw `main/packages/<id>.zip` URL.
 3. Get the ZIP checksum in PowerShell with `Get-FileHash -Algorithm SHA256 .\my-plugin.zip`, then put the lowercase value in `sha256`. MAXsys verifies the checksum before installing.
 
