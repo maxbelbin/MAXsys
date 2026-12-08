@@ -329,6 +329,22 @@
       "sha256": "ab88129f1c94e810eeea0402e03bb83a65ff3feb06e85829a106c39e9cb92bb6",
       "state": "available",
       "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/vcensar.zip"
+    },
+    {
+      "id": "prefiles",
+      "name": "Prefiles",
+      "category": "Coordination",
+      "description": "Shows upcoming VATSIM prefiles as editable local drafts in their own bay in Beacon and State modes. Review drafts to apply them to matching Preactive flights.",
+      "version": "1.0.0",
+      "hint": "Open Windows → Strip → Prefiles, or Windows → Prefiles if available there.",
+      "package": "packages/prefiles.zip",
+      "files": [
+        "Plugins/Prefiles/README.md",
+        "Plugins/Prefiles/vatSys.Prefiles.dll"
+      ],
+      "sha256": "633d2b87e6a73e11c88872c34f7b21841f616b50d26f666912ce316fcece7b93",
+      "state": "available",
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/prefiles.zip"
     }
   ]
 }
