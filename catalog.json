@@ -345,6 +345,27 @@
       "sha256": "7884704bd942ce0edbd1151ac2a7be3f21b0db2c971ccaa5cb085e8c12f302f3",
       "state": "available",
       "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/prefiles.zip"
+    },
+    {
+      "id": "cfl-qnh",
+      "name": "CFL QNH",
+      "category": "Weather",
+      "description": "Shows the destination QNH in a blue field between 105 and 100 in the CFL selector. Uses the latest valid METAR or SPECI, with Australian Area QNH as a fallback.",
+      "version": "1.0.0",
+      "hint": "Hover over the blue field to read the report or area forecast. Q---- means no reliable value is available.",
+      "keywords": [
+        "cleared flight level",
+        "aerodrome",
+        "altimeter",
+        "pressure"
+      ],
+      "package": "packages/cfl-qnh.zip",
+      "files": [
+        "Plugins/CflQnh.dll"
+      ],
+      "sha256": "a6277ee9868532743f93bb81db6f96b4924f9376c05b7afb02a38ad973dda1ba",
+      "state": "available",
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/cfl-qnh.zip"
     }
   ]
 }
