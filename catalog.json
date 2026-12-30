@@ -366,6 +366,29 @@
       "sha256": "a6277ee9868532743f93bb81db6f96b4924f9376c05b7afb02a38ad973dda1ba",
       "state": "available",
       "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/cfl-qnh.zip"
+    },
+    {
+      "id": "track-miles-to-run",
+      "name": "Track Miles to Run",
+      "category": "Radar",
+      "description": "Draw a multi-point line on the radar to measure the total distance along a route in nautical miles.",
+      "version": "1.0.0",
+      "hint": "Hold F8 and left-click each point. Right-click while holding F8 to undo. Release F8 to keep the line. Clear with F8 + Esc or change the key under Tools → Track Miles to Run.",
+      "keywords": [
+        "BRL",
+        "TMR",
+        "distance to run",
+        "track miles",
+        "range",
+        "measure"
+      ],
+      "package": "packages/track-miles-to-run.zip",
+      "files": [
+        "Plugins/TrackMilesToRun.dll"
+      ],
+      "sha256": "5f3cca3d58c30f207ba06a3e7314037cb21d151c07440a0ca71eb37b54bf2d52",
+      "state": "available",
+      "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/track-miles-to-run.zip"
     }
   ]
 }
