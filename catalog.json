@@ -371,8 +371,8 @@
       "id": "track-miles-to-run",
       "name": "Track Miles to Run",
       "category": "Radar",
-      "description": "Draw a multi-point line on the radar to measure the total distance along a route in nautical miles.",
-      "version": "1.0.0",
+      "description": "Measure total track miles over multiple legs using the radar’s BRL colours and label style. The first row shows total distance and the second shows the final leg bearing.",
+      "version": "1.1.0",
       "hint": "Hold F8 and left-click each point. Right-click while holding F8 to undo. Release F8 to keep the line. Clear with F8 + Esc or change the key under Tools → Track Miles to Run.",
       "keywords": [
         "BRL",
@@ -386,7 +386,7 @@
       "files": [
         "Plugins/TrackMilesToRun.dll"
       ],
-      "sha256": "5f3cca3d58c30f207ba06a3e7314037cb21d151c07440a0ca71eb37b54bf2d52",
+      "sha256": "1426d8744c9f48855a18b40ee65a03d1eb86e190ec0489e5c373526f86fc5773",
       "state": "available",
       "download_url": "https://raw.githubusercontent.com/maxbelbin/MAXsys/main/packages/track-miles-to-run.zip"
     }
